@@ -1,4 +1,3 @@
-
 name: Build ArrowQuest APK
 
 on:
@@ -32,11 +31,11 @@ jobs:
 
       - name: Build APK
         run: |
-          cd appsrc
-          gradle assembleDebug
+          cd appsrc/ArrowQuestAndroid
+          gradle assembleDebug -Porg.gradle.jvmargs="-Xmx2g" --console=plain
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ArrowQuest-APK
-          path: appsrc/app/build/outputs/apk/debug/app-debug.apk
+          path: appsrc/ArrowQuestAndroid/app/build/outputs/apk/debug/app-debug.apk
