@@ -28,14 +28,15 @@ jobs:
         run: |
           mkdir -p appsrc
           unzip ArrowQuestAndroid_Project.zip -d appsrc
+          ls -la appsrc
 
       - name: Build APK
         run: |
-          cd appsrc/ArrowQuestAndroid
-          gradle assembleDebug -Porg.gradle.jvmargs="-Xmx2g" --console=plain
+          cd appsrc
+          gradle assembleDebug -Porg.gradle.jvmargs="-Xmx2g" -Dorg.gradle.kotlin.dsl.jvmTarget=17 --console=plain
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ArrowQuest-APK
-          path: appsrc/ArrowQuestAndroid/app/build/outputs/apk/debug/app-debug.apk
+          path: appsrc/app/build/outputs/apk/debug/app-debug.apk
