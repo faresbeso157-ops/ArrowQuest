@@ -32,13 +32,13 @@ jobs:
 
       - name: Fix JVM target to 17
         run: |
-          TARGET_FILE=$(find appsrc -path "*/app/build.gradle.kts" | head -n 1)
-          echo "Updating $TARGET_FILE"
-          python3 -c '
-          import pathlib, sys
-          p = pathlib.Path(sys.argv[1])
-          text = p.read_text(encoding="utf-8")
-          block = """
+          GRADLE_FILE=$(find appsrc -path "*/app/build.gradle.kts" | head -n 1)
+          echo "Target gradle file: $GRADLE_FILE"
+          if [ -n "$GRADLE_FILE" ]; then
+            if ! grep -q "jvmTarget" "$GRADLE_FILE"; then
+              cat << 'EOF' >> "$GRADLE_FILE"
+
+android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -46,11 +46,10 @@ jobs:
     kotlinOptions {
         jvmTarget = "17"
     }
-"""
-          if "compileOptions" not in text and "buildFeatures" in text:
-              text = text.replace("buildFeatures { compose = true }", "buildFeatures { compose = true }" + block, 1)
-          p.write_text(text, encoding="utf-8")
-          ' "$TARGET_FILE"
+}
+EOF
+            fi
+          fi
 
       - name: Build APK
         run: |
