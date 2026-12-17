@@ -27,16 +27,38 @@ jobs:
       - name: Extract project
         run: |
           mkdir -p appsrc
-          unzip ArrowQuestAndroid_Project.zip -d appsrc
+          unzip -q ArrowQuestAndroid_Project.zip -d appsrc
           ls -la appsrc
+
+      - name: Fix JVM target to 17
+        run: |
+          TARGET_FILE=$(find appsrc -path "*/app/build.gradle.kts" | head -n 1)
+          echo "Updating $TARGET_FILE"
+          python3 -c '
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          text = p.read_text(encoding="utf-8")
+          block = """
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+"""
+          if "compileOptions" not in text and "buildFeatures" in text:
+              text = text.replace("buildFeatures { compose = true }", "buildFeatures { compose = true }" + block, 1)
+          p.write_text(text, encoding="utf-8")
+          ' "$TARGET_FILE"
 
       - name: Build APK
         run: |
           cd appsrc
-          gradle assembleDebug -Porg.gradle.jvmargs="-Xmx2g" -Dorg.gradle.kotlin.dsl.jvmTarget=17 --console=plain
+          gradle assembleDebug -Porg.gradle.jvmargs="-Xmx2g" --console=plain
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ArrowQuest-APK
-          path: appsrc/app/build/outputs/apk/debug/app-debug.apk
+          path: appsrc/**/build/outputs/apk/debug/app-debug.apk
